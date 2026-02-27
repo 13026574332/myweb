@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>次元回响 - 二次元主题博客</title>
+    <!-- 引入粒子背景库 -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "PingFang SC", "Ma Shan Zheng", cursive;
+        }
+
+        /* 深色二次元主题变量 */
+        :root {
+            --primary: #ff6b9d; /* 主色（粉） */
+            --secondary: #45b7d1; /* 辅助色（蓝） */
+            --tertiary: #f9ca24; /* 点缀色（黄） */
+            --bg-dark: #0a0a16; /* 底层背景 */
+            --bg-card: rgba(20, 20, 40, 0.85); /* 卡片背景 */
+            --text-white: #f8f9fa; /* 白色文字 */
+            --text-gray: #adb5bd; /* 灰色文字 */
+            --border: rgba(100, 100, 200, 0.3); /* 边框色 */
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4); /* 阴影 */
+            --blur: blur(8px); /* 模糊效果 */
+        }
+
+        /* 粒子背景容器 */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: var(--bg-dark);
+        }
+
+        body {
+            color: var(--text-white);
+            overflow-x: hidden;
+            line-height: 1.8;
+            position: relative;
+        }
+
+        /* 顶部导航栏 - 玻璃拟态+粘性定位 */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 22, 0.8);
+            backdrop-filter: var(--blur);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2vw;
+            box-shadow: var(--shadow);
+            transition: all 0.5s ease;
+        }
+
+        header.scrolled {
+            padding: 0.5vw 2vw;
+            background: rgba(10, 10, 22, 0.95);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 3vw;
+        }
+
+        nav a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 18px;
+            position: relative;
+            padding: 8px 0;
+            transition: color 0.3s ease;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* 主要内容区 */
+        main {
+            max-width: 1400px;
+            margin: 50px auto;
+            padding: 0 2vw;
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 40px;
+        }
+
+        /* 博客卡片 - 玻璃拟态+渐变色边框 */
+        .blog-card {
+            background: var(--bg-card);
+            backdrop-filter: var(--blur);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .blog-card.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 卡片装饰元素 */
+        .blog-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--tertiary));
+        }
+
+        /* 博客标题 - 渐变文字+发光效果 */
+        .blog-title {
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--tertiary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .blog-meta {
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .blog-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* 博客正文 */
+        .blog-content p {
+            margin-bottom: 25px;
+            font-size: 18px;
+            text-indent: 2em;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        /* 角色画廊 */
+        .character-gallery {
+            margin: 50px 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease 0.3s;
+        }
+
+        .character-gallery.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .gallery-title {
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: var(--secondary);
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gallery-title i {
+            color: var(--primary);
+            font-size: 24px;
+        }
+
+        /* 画廊网格 */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* 角色卡片 - 悬停放大+旋转+阴影变化 */
+        .character-item {
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: rgba(10, 10, 22, 0.6);
+            transition: all 0.5s ease;
+            position: relative;
+            cursor: pointer;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.5s ease calc(var(--i) * 0.1s);
+        }
+
+        .character-item.animate {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .character-item:hover {
+            transform: translateY(-10px) scale(1.05) rotate(1deg);
+            box-shadow: 0 15px 35px rgba(255, 107, 157, 0.2);
+            border-color: var(--primary);
+        }
+
+        .character-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .character-item:hover .character-img {
+            filter: brightness(1.1) contrast(1.1);
+        }
+
+        .character-info {
+            padding: 20px;
+        }
+
+        .character-name {
+            font-size: 22px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .character-desc {
+            color: var(--text-gray);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .sidebar-card {
+            background: var(--bg-card);
+            backdrop-filter: var(--blur);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.8s ease 0.5s;
+        }
+
+        .sidebar-card.animate {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .sidebar-title {
+            font-size: 22px;
+            color: var(--tertiary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* 标签云 */
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tag {
+            padding: 8px 18px;
+            background: rgba(255, 107, 157, 0.1);
+            border-radius: 30px;
+            color: var(--primary);
+            font-size: 15px;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tag:hover {
+            background: var(--primary);
+            color: var(--text-white);
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        /* 推荐文章 */
+        .recommend-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .recommend-item {
+            padding: 12px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .recommend-item:hover {
+            background: rgba(69, 183, 209, 0.1);
+            border-left-color: var(--secondary);
+            transform: translateX(5px);
+        }
+
+        .recommend-item a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 16px;
+            display: block;
+            transition: color 0.3s ease;
+        }
+
+        .recommend-item a:hover {
+            color: var(--secondary);
+        }
+
+        .recommend-meta {
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-top: 5px;
+        }
+
+        /* 音乐控制栏 - 固定底部+玻璃拟态 */
+        .music-player {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 99;
+            background: var(--bg-card);
+            backdrop-filter: var(--blur);
+            border-radius: 50px;
+            padding: 12px 25px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease 1s;
+        }
+
+        .music-player.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .music-btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 107, 157, 0.5);
+        }
+
+        .music-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .music-name {
+            font-size: 16px;
+            color: var(--text-white);
+        }
+
+        .music-author {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        /* 进度条 */
+        .music-progress {
+            width: 200px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* 页脚 */
+        footer {
+            margin-top: 80px;
+            padding: 40px 2vw;
+            background: rgba(10, 10, 22, 0.9);
+            backdrop-filter: var(--blur);
+            border-top: 1px solid var(--border);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-text {
+            color: var(--text-gray);
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .footer-copyright {
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+
+        /* 回到顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 99;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .back-to-top.show {
+            display: flex;
+        }
+
+        .back-to-top:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 107, 157, 0.5);
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+            
+            .music-progress {
+                width: 150px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                height: auto;
+                padding: 15px 0;
+                gap: 15px;
+            }
+            
+            nav ul {
+                gap: 2vw;
+            }
+            
+            .blog-card {
+                padding: 25px;
+            }
+            
+            .blog-title {
+                font-size: 28px;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .music-player {
+                padding: 10px 20px;
+                width: calc(100% - 60px);
+                right: 30px;
+            }
+            
+            .music-progress {
+                width: 100px;
+            }
+        }
+    </style>
+    <!-- 引入字体图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+
+    <!-- 顶部导航栏 -->
+    <header id="header">
+        <div class="nav-container">
+            <div class="logo">
+                <img src="https://picui.ogmua.cn/s1/2026/02/27/69a130dec5903.webp" alt="次元回响 Logo">
+                次元回响
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#home"><i class="fas fa-home"></i> 首页</a></li>
+                    <li><a href="#gallery"><i class="fas fa-images"></i> 角色画廊</a></li>
+                    <li><a href="#article"><i class="fas fa-pen-fancy"></i> 漫评专栏</a></li>
+                    <li><a href="#about"><i class="fas fa-user"></i> 关于我</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主要内容区 -->
+    <main>
+        <!-- 博客主体 -->
+        <section class="blog-card" id="home">
+            <h1 class="blog-title">次元漫游：那些治愈了我们的二次元角色</h1>
+            <div class="blog-meta">
+                <span><i class="fas fa-calendar-alt"></i> 2026-02-27</span>
+                <span><i class="fas fa-folder-open"></i> 二次元杂谈</span>
+                <span><i class="fas fa-eye"></i> 2568</span>
+                <span><i class="fas fa-comment"></i> 66</span>
+            </div>
+
+            <div class="blog-content">
+                <p>
+                    二次元的世界，是无数人心灵的避风港。那些鲜活的角色，或温柔、或热血、或傲娇、或治愈，他们从屏幕里走来，陪我们度过迷茫的青春，治愈我们受伤的心灵。每一个角色的背后，都藏着一段故事，也藏着我们对美好的向往。
+                </p>
+                <p>
+                    当现实的压力让我们喘不过气时，是《夏目友人帐》中的夏目贵志教会我们温柔以待；当我们感到孤独时，是《孤独摇滚》中的小波奇让我们明白独处也能发光；当我们想要放弃时，是《海贼王》中的路飞告诉我们“我要成为海贼王”的坚持有多珍贵。
+                </p>
+
+                <!-- 角色画廊 -->
+                <div class="character-gallery" id="gallery">
+                    <h2 class="gallery-title"><i class="fas fa-star"></i> 治愈系角色画廊</h2>
+                    <div class="gallery-grid">
+                        <!-- 角色1 -->
+                        <div class="character-item" style="--i: 0">
+                            <img src="https://picui.ogmua.cn/s1/2026/02/27/69a1363150a5e.webp" alt="夏目贵志" class="character-img" loading="lazy">
+                            <div class="character-info">
+                                <h3 class="character-name">夏目贵志 <i class="fas fa-heart"></i></h3>
+                                <p class="character-desc">《夏目友人帐》主角，温柔到让人心疼的少年，用善意对待每一个妖怪，治愈了无数观众。</p>
+                            </div>
+                        </div>
+                        <!-- 角色2 -->
+                        <div class="character-item" style="--i: 1">
+                            <img src="https://picui.ogmua.cn/s1/2026/02/27/69a1365cb23c9.webp" alt="小波奇" class="character-img" loading="lazy">
+                            <div class="character-info">
+                                <h3 class="character-name">后藤一里 <i class="fas fa-guitar"></i></h3>
+                                <p class="character-desc">《孤独摇滚》主角，社恐却热爱摇滚的少女，用音乐治愈自己，也治愈了同样孤独的我们。</p>
+                            </div>
+                        </div>
+                        <!-- 角色3 -->
+                        <div class="character-item" style="--i: 2">
+                            <img src="https://picui.ogmua.cn/s1/2026/02/27/69a1368c7d4a3.webp" alt="路飞" class="character-img" loading="lazy">
+                            <div class="character-info">
+                                <h3 class="character-name">蒙奇·D·路飞 <i class="fas fa-bone"></i></h3>
+                                <p class="character-desc">《海贼王》主角，永远乐观的船长，用纯粹的梦想和友情，治愈了无数人的成长焦虑。</p>
+                            </div>
+                        </div>
+                        <!-- 角色4 -->
+                        <div class="character-item" style="--i: 3">
+                            <img src="https://picui.ogmua.cn/s1/2026/02/27/69a136776e909.webp" alt="宫水三叶" class="character-img" loading="lazy">
+                            <div class="character-info">
+                                <h3 class="character-name">宫水三叶 <i class="fas fa-leaf"></i></h3>
+                                <p class="character-desc">《你的名字。》女主角，跨越时空的相遇与救赎，温柔的情感治愈了所有遗憾。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p>
+                    二次元的治愈，从来不是逃避现实，而是让我们在角色的故事里找到力量，然后勇敢地面对自己的生活。那些角色教会我们的温柔、坚持、善良，都会内化成我们自己的一部分，陪我们走过人生的每一段旅程。
+                </p>
+                <p>
+                    愿我们永远保持对二次元的热爱，也永远保持那份纯粹的温柔——就像夏目说的：“我想成为一个温柔的人，因为曾被温柔的人那样对待，深深了解那种被温柔相待的感觉。”
+                </p>
+            </div>
+        </section>
+
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <!-- 标签云 -->
+            <div class="sidebar-card">
+                <h3 class="sidebar-title"><i class="fas fa-tags"></i> 次元标签</h3>
+                <div class="tag-cloud">
+                    <a href="#" class="tag">夏目友人帐</a>
+                    <a href="#" class="tag">孤独摇滚</a>
+                    <a href="#" class="tag">海贼王</a>
+                    <a href="#" class="tag">你的名字</a>
+                    <a href="#" class="tag">治愈系</a>
+                    <a href="#" class="tag">二次元治愈</a>
+                    <a href="#" class="tag">角色赏析</a>
+                    <a href="#" class="tag">动漫推荐</a>
+                    <a href="#" class="tag">漫评</a>
+                </div>
+            </div>
+
+            <!-- 推荐文章 -->
+            <div class="sidebar-card">
+                <h3 class="sidebar-title"><i class="fas fa-fire"></i> 热门推荐</h3>
+                <ul class="recommend-list">
+                    <li class="recommend-item">
+                        <a href="#">2026年必看的治愈系新番Top10</a>
+                        <div class="recommend-meta">阅读量：3258 | 2026-02-20</div>
+                    </li>
+                    <li class="recommend-item">
+                        <a href="#">二次元壁纸｜治愈系角色高清合集</a>
+                        <div class="recommend-meta">阅读量：5689 | 2026-02-18</div>
+                    </li>
+                    <li class="recommend-item">
+                        <a href="#">从夏目友人帐看日式温柔的内核</a>
+                        <div class="recommend-meta">阅读量：1890 | 2026-02-15</div>
+                    </li>
+                    <li class="recommend-item">
+                        <a href="#">孤独摇滚：社恐少女的自我救赎之路</a>
+                        <div class="recommend-meta">阅读量：2456 | 2026-02-10</div>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+    </main>
+
+    <!-- 音乐播放器 -->
+    <div class="music-player">
+        <button class="music-btn" id="musicBtn">
+            <i class="fas fa-play" id="musicIcon"></i>
+        </button>
+        <div class="music-info">
+            <div class="music-name">打上花火</div>
+            <div class="music-author">DAOKO × 米津玄師</div>
+        </div>
+        <div class="music-progress" id="musicProgress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <audio id="bgMusic" loop preload="metadata">
+            <!-- 替换为你喜欢的二次元音乐外链（mp3格式） -->
+            <source src="https://music.163.com/song/media/outer/url?id=487813307.mp3" type="audio/mpeg">
+            你的浏览器不支持音频播放
+        </audio>
+    </div>
+
+    <!-- 回到顶部按钮 -->
+    <button class="back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-text">次元回响 · 二次元爱好者的治愈空间</div>
+        <div class="footer-copyright">© 2026 次元回响 版权所有 | 本博客仅用于学习交流，素材侵删</div>
+    </footer>
+
+    <!-- JavaScript 交互逻辑 -->
+    <script>
+        // 1. 粒子背景初始化
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: ['#ff6b9d', '#45b7d1', '#f9ca24'] },
+                shape: { type: 'circle' },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: '#45b7d1',
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 1,
+                    direction: 'none',
+                    random: true,
+                    straight: false,
+                    out_mode: 'out',
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: {
+                    onhover: { enable: true, mode: 'grab' },
+                    onclick: { enable: true, mode: 'push' },
+                    resize: true
+                },
+                modes: {
+                    grab: { distance: 140, line_linked: { opacity: 0.5 } },
+                    push: { particles_nb: 4 }
+                }
+            },
+            retina_detect: true
+        });
+
+        // 2. 滚动动画效果
+        const animateOnScroll = () => {
+            // 导航栏滚动效果
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+
+            // 元素进入视口时的动画
+            const elements = document.querySelectorAll('.blog-card, .character-gallery, .sidebar-card, .music-player');
+            elements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const isInView = rect.top < window.innerHeight - 100 && rect.bottom > 0;
+                if (isInView) {
+                    el.classList.add('animate');
+                }
+            });
+
+            // 角色卡片动画
+            const characterItems = document.querySelectorAll('.character-item');
+            characterItems.forEach(item => {
+                const rect = item.getBoundingClientRect();
+                const isInView = rect.top < window.innerHeight - 100 && rect.bottom > 0;
+                if (isInView) {
+                    item.classList.add('animate');
+                }
+            });
+
+            // 回到顶部按钮显示/隐藏
+            const backToTop = document.getElementById('backToTop');
+            if (window.scrollY > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        };
+
+        // 3. 背景音乐控制
+        const audio = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        const progressBar = document.getElementById('progressBar');
+        const musicProgress = document.getElementById('musicProgress');
+        let isPlaying = false;
+
+        // 播放/暂停切换
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                musicIcon.classList.remove('fa-pause');
+                musicIcon.classList.add('fa-play');
+            } else {
+                audio.play().catch(err => {
+                    alert('浏览器禁止自动播放音频，请允许音频权限后再次点击播放');
+                });
+                musicIcon.classList.remove('fa-play');
+                musicIcon.classList.add('fa-pause');
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // 进度条更新
+        audio.addEventListener('timeupdate', () => {
+            const progress = (audio.currentTime / audio.duration) * 100;
+            progressBar.style.width = `${progress}%`;
+        });
+
+        // 点击进度条调整播放位置
+        musicProgress.addEventListener('click', (e) => {
+            const rect = musicProgress.getBoundingClientRect();
+            const pos = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = pos * audio.duration;
+        });
+
+        // 4. 回到顶部功能
+        document.getElementById('backToTop').addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // 5. 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = anchor.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // 6. 初始化
+        window.addEventListener('scroll', animateOnScroll);
+        window.addEventListener('load', animateOnScroll);
+    </script>
+</body>
+</html>
